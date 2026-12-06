@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from generate_loan_data import CR_BANDS, IC_BANDS, build_records, generate, risk_rating
 from load_pilot_data import load as load_pilot
 from load_synthetic_data import load as load_synthetic
-from pilot_common import DEFAULT_PILOT, ROOT, read_pilot, run_sql
+from pilot_common import DEFAULT_PILOT, ROOT, digest, read_pilot, reviewed_inputs, run_sql
 from verify_data import verify
 
 PILOT = DEFAULT_PILOT
@@ -51,6 +51,29 @@ class InputAndPolicyTests(unittest.TestCase):
                 write_csv(path, rows)
                 with self.assertRaises(ValueError):
                     read_pilot(path)
+
+    def test_reviewed_update_preserves_baseline_and_batch_provenance(self):
+        update = ROOT / 'docs/examples/intel-2026-q1.csv'
+        baseline, batch = reviewed_inputs(PILOT, [update])
+        self.assertEqual(baseline, (self.rows, digest(PILOT)))
+        self.assertEqual(batch[1], digest(update))
+        self.assertEqual(batch[0][0]['accession'], '0000050863-26-000079')
+        with self.assertRaisesRegex(ValueError, 'new quarter'):
+            reviewed_inputs(PILOT, [update, update])
+
+    def test_reviewed_update_rejects_inconsistent_quarter_inputs(self):
+        update = ROOT / 'docs/examples/intel-2026-q1.csv'
+        for field, value, error in (
+                ('source_quarter', '2026q1', 'disagrees'),
+                ('operating_income_quarter', '1', 'differs'),
+                ('cik', '999999', 'existing pilot borrower')):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as temp:
+                row = read_pilot(update)[0]
+                row[field] = value
+                path = Path(temp) / 'invalid.csv'
+                write_csv(path, [row])
+                with self.assertRaisesRegex(ValueError, error):
+                    reviewed_inputs(PILOT, [path])
 
     def test_negative_operating_income_remains_negative(self):
         losses = [r for r in self.rows if Decimal(r['operating_income_quarter']) < 0]

@@ -31,3 +31,5 @@ The importer checks company/date duplicates, headers, dates, source tags, quarte
 A financial import runs in one transaction. Loading the same file again does not add duplicates. Conflicting values or source hashes cause an error instead of replacing existing data. The complete setup uses several steps; see the README for retry instructions.
 
 `credit.loan_generation` records each synthetic loan's baseline statement, seed, policy version, and input hash. These details let the team reproduce the generated data. Import checks compare the database to the supplied CSV; they do not repeat the original SEC disclosure review.
+
+See the [pilot import validation report](data_quality/pilot_import_validation.md) for the original audit results. Run `project.py check` for the current database and monitoring reconciliation.

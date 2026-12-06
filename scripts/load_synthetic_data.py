@@ -1,4 +1,5 @@
 """Validate deterministic generated files and import them in one transaction."""
+
 import argparse
 import csv
 import json
@@ -7,32 +8,38 @@ from generate_loan_data import build_records
 from pilot_common import POLICY_VERSION, ROOT, digest, json_copy, read_pilot, run_sql
 
 
+# Check the generated loan files against the original inputs before writing to PostgreSQL.
 def load(path, directory, database_url=None):
     directory = Path(directory)
-    manifest = json.loads((directory / 'generation_manifest.json').read_text())
-    if manifest['input_sha256'] != digest(path) or manifest['policy_version'] != POLICY_VERSION:
-        raise ValueError('Manifest input hash/policy does not match the supplied pilot')
-    expected = build_records(read_pilot(path), manifest['seed'])
+    manifest = json.loads((directory / "generation_manifest.json").read_text())
+    if manifest["input_sha256"] != digest(path) or manifest["policy_version"] != POLICY_VERSION:
+        raise ValueError("Manifest input hash/policy does not match the supplied pilot")
+    expected = build_records(read_pilot(path), manifest["seed"])
     for filename, records in expected.items():
-        with (directory / filename).open(newline='') as stream:
+        with (directory / filename).open(newline="") as stream:
             actual = list(csv.DictReader(stream))
         canonical = [{k: str(v) for k, v in row.items()} for row in records]
-        if (actual != canonical or len(actual) != manifest['files'][filename]['rows'] or
-                digest(directory / filename) != manifest['files'][filename]['sha256']):
-            raise ValueError(f'Generated data differs from its seed/input or hash: {filename}')
-    sql = '''BEGIN;
+        if (
+            actual != canonical
+            or len(actual) != manifest["files"][filename]["rows"]
+            or digest(directory / filename) != manifest["files"][filename]["sha256"]
+        ):
+            raise ValueError(f"Generated data differs from its seed/input or hash: {filename}")
+    sql = """BEGIN;
 SELECT pg_advisory_xact_lock(51302);
 CREATE TEMP TABLE loan_json(payload jsonb) ON COMMIT DROP;
 CREATE TEMP TABLE covenant_json(payload jsonb) ON COMMIT DROP;
 CREATE TEMP TABLE rating_json(payload jsonb) ON COMMIT DROP;
 CREATE TEMP TABLE manifest_json(payload jsonb) ON COMMIT DROP;
-'''
-    for table, filename in (('loan_json', 'synthetic_loans.csv'),
-                            ('covenant_json', 'synthetic_covenants.csv'),
-                            ('rating_json', 'synthetic_ratings.csv')):
+"""
+    for table, filename in (
+        ("loan_json", "synthetic_loans.csv"),
+        ("covenant_json", "synthetic_covenants.csv"),
+        ("rating_json", "synthetic_ratings.csv"),
+    ):
         sql += json_copy(table, expected[filename])
-    sql += json_copy('manifest_json', [manifest])
-    sql += '''
+    sql += json_copy("manifest_json", [manifest])
+    sql += """
 CREATE TEMP TABLE incoming_loans ON COMMIT DROP AS
 SELECT x.*, b.borrower_id, f.statement_id AS baseline_statement_id, p.filed_on, p.source_sha256
 FROM loan_json j CROSS JOIN LATERAL jsonb_to_record(j.payload) AS x(
@@ -94,14 +101,14 @@ INSERT INTO credit.risk_rating_history (borrower_id,rating,effective_on,reason)
 SELECT borrower_id,rating,effective_on,reason FROM incoming_ratings ORDER BY cik
 ON CONFLICT(borrower_id,effective_on) DO NOTHING;
 COMMIT;
-'''
+"""
     run_sql(sql, database_url)
     return {filename: len(records) for filename, records in expected.items()}
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--csv', required=True, type=Path)
-    parser.add_argument('--directory', type=Path, default=ROOT / 'data/processed')
+    parser.add_argument("--csv", required=True, type=Path)
+    parser.add_argument("--directory", type=Path, default=ROOT / "data/processed")
     args = parser.parse_args()
     print(json.dumps(load(args.csv, args.directory), indent=2))

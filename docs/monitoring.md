@@ -35,6 +35,14 @@ This sets a shared report date for the database and refreshes the two stored rep
 
 The [report guide](report_queries.md) lists the views. Historical views filter business dates; they do not reconstruct later manual corrections. `credit.portfolio_snapshots` keeps previously refreshed months, so use the scoped view or current stored report for an earlier cutoff.
 
+## Incremental updates
+
+Use `project.py update --update-csv BATCH --as-of YYYY-MM-DD` on a built pilot. Each batch contains reviewed statements for existing borrowers and periods after their baseline sample. A batch uses the same columns and USD conventions as the baseline. Include the source URL as an extra column when available. When using a derived quarter, supply the preceding filing in the baseline or one of the batches so the subtraction can be checked. Filing dates must be distinct for each borrower because the rating history holds one assessment per borrower per date.
+
+Use a separate batch file for each delivery and keep its bytes stable. A repeated import uses the stored accession, period, row, and source hash to identify the same evidence. The loader rejects conflicting statements and requires all previously imported batches to be supplied. This update path supports new periods for the existing borrowers. The existing base loader and monitoring rules still govern historical data, and amendments need a separate correction workflow.
+
+The statement import and monitoring each have their own database transaction. If report refresh or verification fails after import, correct the cause and retry the same update command. There is no need to regenerate the loan files. The default cutoff is the latest supplied filing's month end, capped at today. Use an explicit date to reproduce a historical update.
+
 ## Optional separate local server
 
 If you want a project-only PostgreSQL server instead of your existing service:
