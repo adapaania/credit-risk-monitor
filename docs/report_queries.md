@@ -1,6 +1,6 @@
 # Reports
 
-Run `python3 scripts/project.py reports` after setup. Reports use the date stored in `reporting.report_context`.
+Run `python3 scripts/project.py reports` after setup. In pgAdmin, find these views under **Schemas → reporting → Views**.
 
 | View | Purpose |
 | --- | --- |
@@ -12,6 +12,6 @@ Run `python3 scripts/project.py reports` after setup. Reports use the date store
 | `v_watchlist` | Open and closed breach events at the selected date |
 | `v_rating_history` | Rating assessments and previous grades |
 
-All views are in the `reporting` schema. Annual totals use the latest available filing for each reporting date. The quarter count shows partial years; calendar-year totals can differ from a company's fiscal-year report. Balance-sheet assets are not summed across quarters.
+The **report date** controls which filings and events appear. Annual income totals use calendar reporting years and the latest available filing for each quarter. The quarter count shows whether a year is partial.
 
-`monthly_portfolio_ctas` and `covenant_summary_ctas` store report results. Refresh them after changing inputs or closing events; see [monitoring](monitoring.md). Portfolio totals count each active loan once and each watchlist borrower once, even when that borrower has several events.
+The saved monthly and covenant summaries update when you refresh monitoring. Monthly totals count each active loan and each watchlisted company once. [Reporting dates](monitoring.md#report-date)

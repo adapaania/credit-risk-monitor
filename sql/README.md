@@ -16,6 +16,4 @@ Use the [project setup command](../README.md) to build an empty PostgreSQL 14+ d
 | `reports/run_reports.sql` | Display the reports |
 | `check_schema.sql` | Optional checks whose fixtures are rolled back |
 
-`scripts/setup.sh` creates only the starter schema. Install permissions separately after monitoring so initial setup can run without cluster role management privileges.
-
-For a code walkthrough, start with the tables in `01_schema.sql` and ratios in `03_ratio_views.sql`. In `04_risk_monitoring.sql`, follow `test_loan_covenants` to `open_breach_watchlist`, then read `record_financial_rating` and its audit trigger. The report queries read those stored results. The [role guide](../docs/role_design.md) explains which of these actions each teammate can run.
+For a walkthrough, start with **01** for tables, **03** for ratios, **04** for tests and watchlist events, and **05** for reports. Permissions in **06** are a separate step after setup. [Role setup](../docs/role_design.md)

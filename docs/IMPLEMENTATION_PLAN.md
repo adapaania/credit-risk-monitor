@@ -1,13 +1,11 @@
-# Team tasks
+# Team checklist
 
-Updated December 1, 2026. This tracks the FE513 10-company pilot and the reviewed Intel filing extension.
+The 10-company pilot is built. We tested the Campbell replay, the Intel import and retry, database access, and reports. [Results](final_report.md)
 
-| Owner | Area | Team follow-up |
-| --- | --- | --- |
-| Aania Adap | Financial data and checks | Confirm the final sample and review the new filing's source mapping. |
-| Halima Younus | Loans, covenants, ratings, and triggers | Review the proposed thresholds and interpretation of the monitoring results. |
-| Khush Mehta | Setup, reports, and access control | Repeat setup and role checks with the team's database accounts. |
+| Teammate | Before submission |
+| --- | --- |
+| Aania | Confirm the company sample and show where the financial figures come from. |
+| Halima | Explain the loan rules and show how a review is recorded. |
+| Khush | Check the account permissions and trace a result back to the filing. |
 
-The pilot importer, incremental reviewed CSV import, simulated terms, monitoring, reports, database roles, performance comparison, and final report are implemented. A local PostgreSQL run passed the test suite, imported Intel's SEC filing, and verified retry behavior. See the [final report](final_report.md) for the measured results.
-
-Before submitting, confirm the sample and policy with the team and verify setup independently on each teammate's computer. Debt covenants, wider sample coverage, and unattended SEC ingestion are extensions beyond the validated pilot.
+Agree on the pilot rules, run through the demo together, and decide how teammates who need a fresh database will get the validated CSV. Automated SEC imports, more companies, and debt covenants are future work.

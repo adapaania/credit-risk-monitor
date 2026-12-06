@@ -1,37 +1,24 @@
 # Proposed risk rules
 
-These rules define the current `pilot-v1` implementation. Halima and the team should review them before treating them as the final project policy. They are classroom assumptions, not actual lending decisions or default predictions.
+These are the rules for the simulated loans. They help compare borrowers in class.
 
 ## Ratios
 
-- Current ratio = current assets / current liabilities.
-- Interest coverage = standalone-quarter operating income / standalone-quarter interest expense.
+- **Current ratio** = current assets ÷ current liabilities.
+- **Interest coverage** = quarterly operating income ÷ quarterly interest expense.
 
-Missing or nonfinite inputs, or nonpositive denominators, make a ratio unavailable. Negative operating income remains negative. Debt-based covenants are disabled.
+The ratio is unavailable if an input is missing or invalid, or the bottom number is zero or less. Negative operating income stays negative.
 
-## Generated loans
+## Loans and covenants
 
-Each borrower gets one USD loan with a three-year term. Principal stays unchanged until maturity; repayments are not modeled.
+Each borrower receives one three-year U.S. dollar loan. It starts the day after the first available filing. The generator uses seed `5132026` and the company ID to pick an amount and rate that can be reproduced. The amount is 0.05%–0.20% of starting assets, up to $250 million. The annual rate is 4.50%–8.50%. The principal stays fixed until maturity. [Loan amounts](loan_amounts.md)
 
-The baseline is the first available filing. Origination is the following day. Later financials do not change the original loan terms.
-
-Using seed `5132026`, the generator chooses:
-
-- Principal: 0.05%–0.20% of baseline assets, capped at USD 250 million.
-- Annual interest rate: 4.50%–8.50%.
-
-The seed is combined with each company's CIK so reordering the CSV does not change the results. Output hashes and assumptions are saved in a local manifest. Generated loan interest does not replace the company's reported interest expense.
-
-## Covenants
-
-Both rules require the observed ratio to be at least the threshold. Equality passes.
-
-| Metric | Fixed threshold |
+| Loan rule | Minimum |
 | --- | --- |
-| Current ratio | `max(0.10, 0.80 × baseline current ratio)` |
-| Interest coverage | `min(5.00, max(1.00, 0.60 × baseline interest coverage))` |
+| Current ratio | 80% of the starting ratio, with a floor of 0.10 |
+| Interest coverage | 60% of starting coverage, between 1.00× and 5.00× |
 
-Thresholds are rounded down to six decimal places. Weak baseline borrowers are retained, so a synthetic loan can breach a covenant at origination. These assumptions do not adjust for industry.
+The minimums stay fixed, are rounded down to six decimal places, and are met when a ratio equals the threshold. Debt covenants are disabled pending more data checks.
 
 ## Ratings
 
@@ -50,6 +37,4 @@ Grade each ratio separately and use the worse grade. A higher number means highe
 | 9 | 0.60 | 0.00 |
 | 10 | Below 0.60 | Below 0.00 |
 
-For each column, use the first row whose lower bound is met. For example, a current ratio of 0.85 gives grade 7 and coverage of 25 gives grade 1, so the overall grade is 7. Grade 10 does not mean an observed default. Missing ratios require review and produce no automatic rating.
-
-The system records an assessment for each available statement, even if the grade is unchanged. See [monitoring](monitoring.md) for test results, watchlist events, and rating audits.
+Use the first row each ratio meets, then take the worse grade. For example, current ratio **0.85** earns **7** and coverage **25×** earns **1**, giving an overall grade of **7**. The grade is a rule-based score. If either ratio is unavailable, the filing needs manual review.
