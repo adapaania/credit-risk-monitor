@@ -1,4 +1,4 @@
-# Core entity relationships
+# How the main tables connect
 
 ```mermaid
 erDiagram
@@ -15,8 +15,6 @@ erDiagram
     covenant_test_results ||--o| watchlist : triggers
 ```
 
-`financial_statement_sources` keeps the original CSV rows and filing dates. Income values in `financial_statements` are normalized to standalone quarters. `loan_generation` records the baseline statement and seed used for each loan.
+Read the diagram from **borrower → loan → covenant test → watchlist**. A financial statement provides the figures used in the test. The source table keeps the original filing details, and the loan generation table keeps the starting filing and seed.
 
-`rating_audit` keeps old/new ratings even after a rating record is deleted, so its identifiers have no foreign keys. `portfolio_snapshots` stores monthly totals. Raw SEC staging tables are separate from the pilot tables.
-
-The monitoring functions check borrower identity, filing availability, loan dates, and quarter duration. Report views and stored summaries use the `reporting` schema. See [risk rules](risk_policy.md) and [monitoring](monitoring.md) for details.
+The rating audit keeps a history of old and new grades. Monthly snapshots save portfolio totals. [Risk rules](risk_policy.md) · [Reports](report_queries.md)
